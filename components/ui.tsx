@@ -3,6 +3,7 @@ import { ShoeRatingLine } from "@/components/ShoeRatings";
 import { ProductImage } from "@/components/MediaFrame";
 import { offerHref, type EntryPoint } from "@/lib/affiliate";
 import { datedPrice, formatDate, productLabel, retailers, type Product, type Source } from "@/lib/catalog";
+import { glanceTags } from "@/lib/buyer-guide";
 
 /** Set standalone when the link sits on its own line, so it stays a full-size tap target. */
 export function SourceLink({ source, standalone = false }: { source: Source; standalone?: boolean }) {
@@ -95,7 +96,13 @@ export function PriceSticker({ product, tilt = "tilt-left", short = false }: { p
   );
 }
 
+/** Court and wide-fit labels already show as stickers on the card. */
+const STICKER_TAGS = new Set(["Hard court", "Clay court", "Wide version"]);
+
 export function ProductCard({ product }: { product: Product }) {
+  const tags = glanceTags(product)
+    .filter((tag) => !STICKER_TAGS.has(tag))
+    .slice(0, 2);
   return (
     <article className="card card-link product-card" data-product-card={product.slug}>
       <ProductImage product={product} ratio={product.category === "clothing" ? "4 / 5" : product.category === "sock" ? "1 / 1" : "4 / 3"} />
@@ -107,6 +114,7 @@ export function ProductCard({ product }: { product: Product }) {
             {product.line ? ` (${product.line})` : ""}
           </Link>
         </h3>
+        {tags.length > 0 && <p className="card-glance">{tags.join(" · ")}</p>}
         <p className="small muted">{product.summary}</p>
         <ShoeRatingLine productSlug={product.slug} />
       </div>

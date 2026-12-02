@@ -8,6 +8,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import CompareCard from "@/app/compare/_components/CompareCard";
+import { FeatureGuide, GlanceTags, MatchupLinks } from "@/components/BuyerGuide";
 import { ProImage, ProductImage } from "@/components/MediaFrame";
 import {
   GapNote,
@@ -42,6 +43,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = getProduct(slug);
   if (!product) return { title: "Gear not found" };
   return productMetadata(product);
+}
+
+/** Every recorded spec with its source, collapsed, for shoes and racquets whose answers sit above. */
+function AllSpecs({ product }: { product: Product }) {
+  if (product.specs.length === 0) return null;
+  return (
+    <details className={s.allSpecs}>
+      <summary>All specs and sources</summary>
+      <dl className={s.specList}>
+        {product.specs.map((spec) => (
+          <div key={spec.label} className={s.specItem}>
+            <dt>{spec.label}</dt>
+            <dd>
+              <span className={s.specValue}>{spec.value}</span>
+              <SourceLink source={spec.source} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
 }
 
 function KeyFacts({ product }: { product: Product }) {
@@ -122,6 +144,34 @@ function KeyFacts({ product }: { product: Product }) {
   );
 }
 
+/** Gaps the buyer questions above already show as "Not recorded yet". */
+const FEATURE_GUIDE_GAPS = new Set([
+  "U.S. price",
+  "court surface",
+  "interior width at the ball of the foot",
+  "cushioning location",
+  "weight",
+]);
+
+/** Catalogue gaps on a shoe or racquet that the buyer questions don't cover, such as the style number. */
+function OtherGaps({ product }: { product: Product }) {
+  const gaps = missingFacts(product).filter((label) => !FEATURE_GUIDE_GAPS.has(label));
+  if (gaps.length === 0) return null;
+  return (
+    <div className={s.missing}>
+      <p className={s.missingHead}>
+        <span className="sticker sticker-paper sticker-sm sticker-plain tilt-left">Also not recorded yet</span>
+        <span className={s.missingNote}>We leave these blank instead of guessing.</span>
+      </p>
+      <ul className={s.missingList}>
+        {gaps.map((label) => (
+          <li key={label}>{label}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const product = getProduct(slug);
@@ -136,6 +186,7 @@ export default async function ProductPage({ params }: Props) {
       .map((item) => ({ pro, item, date: item.identifiedOn as string })),
   );
   const kind = CATEGORY_LABELS[product.category];
+  const comparable = isComparable(product.category);
 
   return (
     <>
@@ -170,12 +221,13 @@ export default async function ProductPage({ params }: Props) {
                 <PriceSticker product={product} />
               </div>
               <div className={s.tagRow}>
-                {product.surface && (
+                {/* Shoes and racquets show court and wide fit in "At a glance" instead. */}
+                {!comparable && product.surface && (
                   <span className="sticker sticker-sm sticker-blue sticker-plain tilt-left">
                     {product.surface === "clay" ? "Clay court" : "Hard court"}
                   </span>
                 )}
-                {product.wideVariant && (
+                {!comparable && product.wideVariant && (
                   <span className="sticker sticker-sm sticker-paper sticker-plain tilt-right">
                     Wide
                   </span>
@@ -187,17 +239,14 @@ export default async function ProductPage({ params }: Props) {
                 )}
               </div>
               <p className={s.summary}>{product.summary}</p>
+              {comparable && <GlanceTags product={product} />}
               <div className="cta-row">
                 <Link
-                  href={
-                    isComparable(product.category)
-                      ? `/gear/compare?left=${product.slug}`
-                      : `/gear?category=${product.category}`
-                  }
+                  href={comparable ? "#compare-it" : `/gear?category=${product.category}`}
                   className="btn btn-primary"
                 >
-                  {isComparable(product.category)
-                    ? "Compare this model"
+                  {comparable
+                    ? "Compare with another model"
                     : `Explore more ${CATEGORY_LABELS[product.category].toLowerCase()}`}
                 </Link>
                 {product.offers.length > 0 && (
@@ -213,8 +262,14 @@ export default async function ProductPage({ params }: Props) {
 
       <div className="wrap page">
         <ShoeRatings productSlug={product.slug} />
-        <GearEvidence productSlug={product.slug} />
-        <KeyFacts product={product} />
+        {comparable ? <FeatureGuide product={product} /> : <GearEvidence productSlug={product.slug} />}
+        {comparable && <OtherGaps product={product} />}
+        {comparable ? <GearEvidence productSlug={product.slug} /> : <KeyFacts product={product} />}
+        {comparable && (
+          <div id="compare-it" className={s.compareAnchor}>
+            <MatchupLinks product={product} />
+          </div>
+        )}
         {product.offers.length > 0 && (
           <>
             <div className={s.shop} id="where-to-check">
@@ -253,21 +308,14 @@ export default async function ProductPage({ params }: Props) {
           </>
         )}
 
-        <Link
-          href={
-            isComparable(product.category)
-              ? `/gear/compare?left=${product.slug}`
-              : `/gear?category=${product.category}`
-          }
-          className="btn btn-optic"
-        >
-          {isComparable(product.category)
-            ? "Compare with another model →"
-            : `Browse ${CATEGORY_LABELS[product.category].toLowerCase()} →`}
-        </Link>
+        {!comparable && (
+          <Link href={`/gear?category=${product.category}`} className="btn btn-optic">
+            Browse {CATEGORY_LABELS[product.category].toLowerCase()} →
+          </Link>
+        )}
         {related.length > 0 && (
           <section className="stack-lg" aria-labelledby="related-comparisons">
-            <h2 id="related-comparisons">Compare it</h2>
+            <h2 id="related-comparisons">Comparison guides</h2>
             <div className="grid">
               {related.map((comparison) => (
                 <CompareCard key={comparison.slug} comparison={comparison} />
@@ -287,11 +335,13 @@ export default async function ProductPage({ params }: Props) {
           </section>
         )}
 
+        {comparable && <AllSpecs product={product} />}
+
         {product.sources.length === 0 ? (
           <GapNote>No outside source is recorded for this model yet.</GapNote>
         ) : (
-          // A model with no spec tiles already lists its sources up top, under What we have.
-          product.specs.length > 0 && <SourceList sources={product.sources} />
+          // Apparel with no spec tiles already lists its sources up top, under What we have.
+          (comparable || product.specs.length > 0) && <SourceList sources={product.sources} />
         )}
       </div>
     </>

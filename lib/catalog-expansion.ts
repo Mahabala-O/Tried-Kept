@@ -293,6 +293,17 @@ const checkedPrices: Record<string, { value: number; source: Source }> = {
     ),
   },
 };
+/** Head size, listed weight (keeping its strung or unstrung basis) and pattern, each with its source. */
+export function frameSpecs(slug: string): Product["specs"] {
+  const f = racquetFacts[slug];
+  if (!f) return [];
+  return [
+    { label: "Head size", value: `${f.head} in²`, source: f.source },
+    { label: `Weight · ${f.massBasis.toLowerCase()}`, value: `${f.mass} g`, source: f.source },
+    { label: "String pattern", value: f.pattern, source: f.source },
+  ];
+}
+
 export const expandedProducts: Product[] = frames.map(
   ([slug, name, brand, summary]) => {
     const f = racquetFacts[slug];
@@ -309,13 +320,7 @@ export const expandedProducts: Product[] = frames.map(
         ? { priceUsd: price.value, priceCheckedOn: LIBRARY_CHECKED }
         : {}),
       specs: [
-        { label: "Head size", value: `${f.head} in²`, source: f.source },
-        {
-          label: `Weight · ${f.massBasis.toLowerCase()}`,
-          value: `${f.mass} g`,
-          source: f.source,
-        },
-        { label: "String pattern", value: f.pattern, source: f.source },
+        ...frameSpecs(slug),
         ...(price
           ? [
               {

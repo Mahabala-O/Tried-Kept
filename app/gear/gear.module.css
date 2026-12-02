@@ -155,3 +155,24 @@
     border-color: var(--line);
   }
 }
+
+/* Buyer layout ---------------------------------------------------------------- */
+
+.compareAnchor { scroll-margin-top: calc(var(--header-h) + 16px); }
+.allSpecs > summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 16px;
+  border: 2px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink);
+  font-weight: 700; cursor: pointer; list-style: none; width: fit-content;
+}
+.allSpecs > summary::-webkit-details-marker { display: none; }
+.allSpecs > summary::before { content: "+"; font-family: var(--display); font-weight: 800; font-size: 1.125rem; line-height: 1; }
+.allSpecs[open] > summary::before { content: "\2212"; }
+.specList { display: grid; gap: 0; margin: 12px 0 0; border: var(--border); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); overflow: clip; }
+.specItem { display: grid; gap: 2px; padding: 10px 14px; border-top: 2px solid color-mix(in srgb, var(--line) 20%, transparent); }
+.specItem:first-child { border-top: 0; }
+.specItem dt { font-size: 0.875rem; font-weight: 700; color: var(--ink-soft); }
+.specItem dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
+.specValue { font-family: var(--display); font-weight: 800; font-size: 1.0625rem; }
+@media (min-width: 700px) {
+  .specItem { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: baseline; gap: 16px; }
+}

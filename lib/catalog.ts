@@ -1,6 +1,6 @@
 import { reviewSources } from "./editorial";
 import { apparelProducts } from "./apparel";
-import { expandedProducts, expandedPros, brandBag, librarySources, LIBRARY_CHECKED } from "./catalog-expansion";
+import { expandedProducts, expandedPros, brandBag, frameSpecs, librarySources, racquetFacts, LIBRARY_CHECKED } from "./catalog-expansion";
 import { expandedComparisons } from "./comparison-library";
 
 /**
@@ -298,8 +298,10 @@ export const products: Product[] = [
     name: "EZONE 98 (2025)",
     brand: "Yonex",
     category: "racquet",
+    weightG: racquetFacts["yonex-ezone-98-2025"].mass,
+    specs: frameSpecs("yonex-ezone-98-2025"),
     summary: "The newer EZONE 98. Tennis Warehouse playtested it against the 2022 frame with the same string and tension.",
-    sources: [S.ezoneThread, S.twEzone],
+    sources: [S.ezoneThread, S.twEzone, librarySources.ezone],
   },
   /* Pro gear, added November 19, 2026 */
   {

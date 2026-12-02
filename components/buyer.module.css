@@ -1,0 +1,226 @@
+/* Buyer guide: plain-language answers on product pages, and side-by-side comparisons.
+   Mobile first at 375px. Models stay in columns next to each other on every screen. */
+
+.sectionHead { display: grid; gap: 8px; }
+.sectionHead p { max-width: 62ch; }
+
+/* At a glance ------------------------------------------------------------------ */
+
+.glance { display: grid; gap: 8px; }
+.glanceLabel { font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-soft); }
+.glanceList { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.glanceTag {
+  padding: 6px 12px; border: 2px solid var(--line); border-radius: 999px;
+  background: var(--paper); color: var(--ink);
+  font-weight: 700; font-size: 0.9375rem; line-height: 1.2;
+}
+
+/* Feature answers ------------------------------------------------------------------ */
+
+.featureGrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); }
+.featureCard {
+  display: grid; align-content: start; gap: 8px; min-width: 0;
+  padding: 18px; border: var(--border); border-radius: var(--radius);
+  background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sm);
+}
+.featureMissing { border-style: dashed; box-shadow: none; background: transparent; }
+.featureName { font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.featureMissing .featureName { color: var(--fg-soft); }
+.featureQuestion { font-size: 1.3125rem; line-height: 1.15; }
+.featureValue {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 2px 0 0;
+  font-family: var(--display); font-size: 1.75rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em;
+}
+.featureValueMissing { font-size: 1.25rem; color: var(--fg-soft); }
+.featureTag, .badge {
+  display: inline-block; padding: 3px 10px; border: 2px solid var(--accent-ink); border-radius: 999px;
+  background: var(--optic); color: var(--accent-ink);
+  font-family: var(--sans); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0; line-height: 1.25;
+}
+.featureBasis { margin: 0; font-size: 0.875rem; color: var(--ink-soft); }
+.featureMissing .featureBasis { color: var(--fg-soft); }
+.featurePlain { margin: 0; font-size: 1rem; line-height: 1.5; }
+.featureExtras { margin: 0; padding-left: 18px; font-size: 0.9375rem; line-height: 1.45; }
+.featureWhy {
+  margin: 4px 0 0; padding-top: 10px; border-top: 2px dashed color-mix(in srgb, var(--line) 30%, transparent);
+  font-size: 0.9375rem; line-height: 1.45; color: var(--ink-soft);
+}
+.featureMissing .featureWhy { color: var(--fg-soft); }
+
+/* Matchups ---------------------------------------------------------------------------- */
+
+.matchupTitle { font-size: clamp(1.375rem, 2vw + 0.9rem, 1.75rem); }
+.matchups { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.matchup {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px 8px 8px;
+  border: var(--border); border-radius: 16px; background: var(--paper); color: var(--ink);
+  box-shadow: var(--shadow-sm); font-weight: 700; text-decoration: none; line-height: 1.2;
+}
+.matchup:hover { background: var(--cream-deep); color: var(--ink); }
+.matchupText { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.matchupVs { font-family: var(--display); font-weight: 800; color: var(--ink-soft); }
+.matchupArrow { font-family: var(--display); font-weight: 800; font-size: 1.25rem; }
+
+/* Mini thumbnail ---------------------------------------------------------------------- */
+
+.miniThumb {
+  position: relative; display: block; flex: none; width: 40px; height: 40px; overflow: hidden;
+  border: 2px solid var(--line); border-radius: 10px; background: white;
+}
+.miniThumb :global(.art-frame) { width: 100%; height: 100%; aspect-ratio: auto; }
+.miniThumb :global(.art-frame > svg) { width: 96%; height: 96%; }
+.miniThumb img { width: 100%; height: 100%; object-fit: contain; }
+
+/* Side by side ------------------------------------------------------------------------- */
+
+.compare { display: grid; gap: 14px; }
+.compareTop { display: grid; gap: 8px; }
+.toggle {
+  display: inline-flex; align-items: center; gap: 10px; width: fit-content; min-height: 44px;
+  padding: 6px 16px 6px 12px; border: 2px solid var(--line); border-radius: 999px;
+  background: var(--paper); color: var(--ink); font-weight: 700; cursor: pointer;
+}
+.toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--hardcourt-deep); }
+.compare:has(.onlyDiff:checked) .row[data-kind="same"] { display: none; }
+
+/* overflow: clip keeps the rounded corners without making a scroll box, so the head can stick. */
+.table {
+  overflow: clip; border: var(--border); border-radius: var(--radius);
+  background: var(--paper); color: var(--ink); box-shadow: var(--shadow);
+}
+
+.modelHead, .row { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+
+.modelHead {
+  position: sticky; top: calc(var(--header-h) + var(--stroke)); z-index: 5;
+  background: var(--cream); border-bottom: var(--border);
+}
+.modelHeadCell { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px 12px; font-family: var(--display); font-weight: 800; font-size: 1rem; line-height: 1.1; }
+.modelHeadCell + .modelHeadCell { border-left: 2px dashed color-mix(in srgb, var(--line) 40%, transparent); }
+.modelHeadName { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+
+.row { border-top: 2px solid color-mix(in srgb, var(--line) 22%, transparent); }
+.modelHead + .row { border-top: 0; }
+.rowHead { grid-column: 1 / -1; display: grid; gap: 2px; padding: 14px 12px 4px; }
+.rowTitle { font-size: 1.0625rem; line-height: 1.2; }
+.rowWhy { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--ink-soft); }
+
+.cell { display: grid; align-content: start; justify-items: start; gap: 6px; min-width: 0; padding: 8px 12px 12px; }
+.cell + .cell { border-left: 2px dashed color-mix(in srgb, var(--line) 30%, transparent); }
+.cellValue { font-family: var(--display); font-size: 1.25rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.cellBasis { font-size: 0.8125rem; line-height: 1.35; color: var(--ink-soft); }
+.cellMissing { font-family: var(--sans); font-size: 0.9375rem; font-weight: 600; color: var(--ink-soft); }
+.cellText { font-size: 0.9375rem; line-height: 1.45; }
+.cellList { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
+.cell :global(.btn) { width: 100%; padding-inline: 10px; font-size: 0.9375rem; }
+.cell :global(.cta-row) { grid-template-columns: minmax(0, 1fr); display: grid; }
+
+.verdict {
+  grid-column: 1 / -1; margin: 0 12px 14px; padding: 10px 12px;
+  border-radius: 12px; background: var(--cream); font-size: 0.9375rem; line-height: 1.45;
+}
+.verdict[data-kind="unknown"], .verdict[data-kind="apart"] { background: transparent; border: 2px dashed color-mix(in srgb, var(--line) 40%, transparent); }
+.verdictKind {
+  display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px;
+  background: var(--ink); color: var(--paper);
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 1px;
+}
+.verdict[data-kind="same"] .verdictKind { background: var(--grass-deep); color: var(--paper); }
+.verdict[data-kind="unknown"] .verdictKind, .verdict[data-kind="apart"] .verdictKind { background: transparent; color: var(--ink-soft); border: 1.5px solid currentColor; }
+
+.blankLine { margin: 0; padding: 12px; border-top: 2px solid color-mix(in srgb, var(--line) 22%, transparent); font-size: 0.9375rem; line-height: 1.45; color: var(--ink-soft); }
+.blankLine strong { color: var(--ink); }
+
+.sourcesBox > summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 16px;
+  border: 2px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink);
+  font-weight: 700; cursor: pointer; list-style: none; width: fit-content;
+}
+.sourcesBox > summary::-webkit-details-marker { display: none; }
+.sourcesBox > summary::before { content: "+"; font-family: var(--display); font-weight: 800; font-size: 1.125rem; line-height: 1; }
+.sourcesBox[open] > summary::before { content: "\2212"; }
+.sourcesBox > ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.sourcesBox li { display: grid; }
+.sourceLabel { font-size: 0.9375rem; font-weight: 700; }
+
+/* The short answer ----------------------------------------------------------------------- */
+
+.choices { display: grid; gap: 10px; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+.choice {
+  display: grid; align-content: start; gap: 10px; min-width: 0; padding: 14px 12px;
+  border: var(--border); border-radius: var(--radius); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sm);
+}
+.choiceTitle { font-size: 1.125rem; line-height: 1.2; overflow-wrap: anywhere; }
+.choiceLead { font-family: var(--sans); font-size: 0.875rem; font-weight: 700; color: var(--ink-soft); }
+.choiceList { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-weight: 600; line-height: 1.35; }
+.choiceSuits { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--ink-soft); }
+
+/* Very narrow phones: tighter cells so two columns still fit. */
+@media (max-width: 380px) {
+  .modelHeadCell { gap: 6px; padding: 8px; font-size: 0.9375rem; }
+  .miniThumb { width: 32px; height: 32px; }
+  .cell { padding: 8px 8px 12px; }
+  .rowHead { padding-inline: 8px; }
+  .verdict { margin-inline: 8px; }
+  .cellValue { font-size: 1.125rem; }
+  .choice { padding: 12px 10px; }
+}
+
+/* Three models on a phone: names only in the head, smaller text, and the summaries stack. */
+@media (max-width: 599px) {
+  .compare[data-cols="3"] .modelHead .miniThumb { display: none; }
+  .compare[data-cols="3"] .modelHeadCell { padding: 8px; font-size: 0.875rem; }
+  .compare[data-cols="3"] .modelHeadName, .compare[data-cols="3"] .cellValue { overflow-wrap: normal; word-break: normal; hyphens: auto; }
+  .compare[data-cols="3"] .cell { padding: 8px 8px 12px; }
+  .compare[data-cols="3"] .cellText, .compare[data-cols="3"] .cellBasis { font-size: 0.8125rem; }
+  .compare[data-cols="3"] .cellValue { font-size: 1rem; }
+  .choices[data-cols="3"] { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Wider screens: a label column on the left, the models to its right. */
+@media (min-width: 900px) {
+  .modelHead, .row { grid-template-columns: minmax(200px, 0.85fr) repeat(var(--cols, 2), minmax(0, 1fr)); }
+  .modelHead::before { content: ""; }
+  .modelHeadCell { border-left: 2px dashed color-mix(in srgb, var(--line) 40%, transparent); padding: 12px 16px; font-size: 1.125rem; }
+  .rowHead { grid-column: 1; grid-row: 1 / span 2; align-content: start; padding: 16px; }
+  .cell { padding: 16px; border-left: 2px dashed color-mix(in srgb, var(--line) 30%, transparent); }
+  .verdict { grid-column: 2 / -1; margin: 0 16px 16px; }
+  .row:not(:has(.verdict)) .rowHead { grid-row: 1; }
+  .cellValue { font-size: 1.375rem; }
+  .choices { gap: 18px; }
+  .choice { padding: 20px; }
+  .choiceTitle { font-size: 1.375rem; }
+}
+
+/* Pair hero ----------------------------------------------------------------------------- */
+
+/* Names, prices and pictures each share a row across the columns, so they line up
+   even when one name runs longer or one photo carries a long note. */
+.pairHero {
+  container-type: inline-size;
+  display: grid; column-gap: 12px; row-gap: 8px;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+}
+.pairSide { grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; min-width: 0; }
+.pairSide :global(.media-box) { border-radius: 16px; box-shadow: var(--shadow-sm); }
+.pairSide :global(.media-frame) { align-content: start; }
+.pairName { margin: 0; align-self: end; font-family: var(--display); font-size: clamp(1rem, 2.4vw + 0.55rem, 1.6rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.pairName a { color: var(--fg); text-decoration: none; }
+.pairName a:hover { text-decoration: underline; }
+.pairBrand { display: block; font-family: var(--sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-soft); }
+.pairPrice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.pairVs {
+  grid-row: 3; grid-column: 1 / -1; justify-self: center; align-self: start; z-index: 3;
+  margin-top: calc((100cqw - 12px) / 4 - 22px);
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 3px solid var(--cream); border-radius: 50%; box-shadow: 0 0 0 2.5px var(--ink);
+  background: var(--night); color: var(--optic);
+  font-family: var(--display); font-size: 0.9375rem; font-weight: 800;
+  transform: rotate(-10deg); pointer-events: none;
+}
+@media (min-width: 900px) {
+  .pairHero { column-gap: 28px; }
+  .pairSide :global(.media-box) { aspect-ratio: auto; height: 260px; }
+  .pairVs { margin-top: 101px; width: 58px; height: 58px; font-size: 1.25rem; }
+}

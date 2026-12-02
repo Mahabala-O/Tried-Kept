@@ -204,3 +204,10 @@
 @media (min-width: 720px) {
   .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* "Change models" on a comparison: the picker opens under the button. */
+.changePair { display: grid; gap: 12px; }
+.changePair > summary { list-style: none; width: fit-content; }
+.changePair > summary::-webkit-details-marker { display: none; }
+.changePair[open] { flex-basis: 100%; }
+.pairActions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }

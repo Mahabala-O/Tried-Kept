@@ -5,14 +5,15 @@ import Link from "next/link";
 import {
   comparisons,
   comparisonsFor,
+  getProduct,
   products,
   productLabel,
   isComparable,
 } from "@/lib/catalog";
-import { comparablePair, evidenceLabel, frameFact } from "@/lib/discovery";
-import { gearBriefs } from "@/lib/editorial";
-import { ProductImage } from "@/components/MediaFrame";
-import GearEvidence from "@/components/GearEvidence";
+import { comparablePair, compareHref } from "@/lib/discovery";
+import { MatchupLinks } from "@/components/BuyerGuide";
+import { columnName, suggestedMatchups } from "@/lib/buyer-guide";
+import { ChooseIf, PairHero, SideBySide } from "@/components/SideBySide";
 import { SourceList } from "@/components/ui";
 import s from "@/components/journeys.module.css";
 import { comparisonPickerMetadata } from "@/lib/seo";
@@ -24,6 +25,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   return comparisonPickerMetadata(await searchParams);
 }
+
 export default async function PickComparison({
   searchParams,
 }: {
@@ -31,11 +33,80 @@ export default async function PickComparison({
 }) {
   const { left = "", right = "" } = await searchParams;
   const pair = comparablePair(left, right);
+  const leftOnly = !pair ? getProduct(left) : undefined;
   const curated = pair
-    ? comparisonsFor(pair[0].slug).find((c) =>
-        c.productSlugs.includes(pair[1].slug),
-      )
+    ? comparisonsFor(pair[0].slug).find((c) => c.productSlugs.includes(pair[1].slug))
     : null;
+  const picker = (
+    <ComparisonPicker
+      key={`${left}:${right}`}
+      models={products
+        .filter((p) => isComparable(p.category))
+        .map((p) => ({ slug: p.slug, label: productLabel(p), category: p.category }))}
+      initialLeft={left}
+      initialRight={right}
+    />
+  );
+
+  if (pair) {
+    const isShoe = pair[0].category === "shoe";
+    return (
+      <div className="wrap page">
+        <div className="stack">
+          <Link href="/gear/compare" className="small tap-link">
+            Compare something else
+          </Link>
+          <span className="eyebrow">{isShoe ? "Shoes" : "Racquets"} · Side by side</span>
+          <h1 id="comparison" tabIndex={-1}>
+            {columnName(pair[0], pair)} vs {columnName(pair[1], pair)}
+          </h1>
+          <div className={s.pairActions}>
+            <Link href={`${compareHref(pair[1].slug, pair[0].slug)}#comparison`} className="btn">
+              Swap sides
+            </Link>
+            <details className={s.changePair}>
+              <summary className="btn">Change models</summary>
+              {picker}
+            </details>
+          </div>
+        </div>
+
+        <PairHero models={pair} />
+
+        <ChooseIf models={pair} />
+
+        <SideBySide models={pair} from="compare" />
+
+        <div className="callout">
+          <p className="small">
+            {isShoe
+              ? "Lab numbers describe one test size. Your size, width and sock can change the fit, and a hard-court review doesn't tell you how a shoe plays on clay. Try both on before you decide."
+              : "Static weights and string patterns don't tell you everything about feel. Demo both with the same strings, tension and grip size, so the frame is the only thing that changes."}
+          </p>
+        </div>
+
+        {curated && (
+          <Link href={comparisonHref(curated.slug)} className="btn btn-primary">
+            Read our full guide: {curated.title} →
+          </Link>
+        )}
+
+        {pair.some((p) => suggestedMatchups(p).length > 0) && (
+          <div className="stack">
+            <h2>Other matchups</h2>
+            <div className={s.grid}>
+              {pair.map((p) => (
+                <MatchupLinks key={p.slug} product={p} title={`More for the ${columnName(p, pair)}`} headingLevel={3} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        <SourceList sources={[...new Map([...pair[0].sources, ...pair[1].sources].map((x) => [x.url, x])).values()]} />
+      </div>
+    );
+  }
+
   return (
     <div className="wrap page">
       <div className="stack">
@@ -43,147 +114,34 @@ export default async function PickComparison({
           Back to catalogue
         </Link>
         <span className="eyebrow">Catalogue · Compare</span>
-        <h1>Pick your tradeoff.</h1>
+        <h1>Put two side by side.</h1>
         <p className="lede">
-          Compare two shoes or two racquets. Start with what changes on court,
-          then test it with the same setup.
+          Pick two shoes or two racquets. You'll see them next to each other, with what every difference means on
+          court and which one suits what you want.
         </p>
       </div>
-      <ComparisonPicker
-        key={`${left}:${right}`}
-        models={products
-          .filter((p) => isComparable(p.category))
-          .map((p) => ({
-            slug: p.slug,
-            label: productLabel(p),
-            category: p.category,
-          }))}
-        initialLeft={left}
-        initialRight={right}
-      />
-      {left && right && !pair && (
+      {picker}
+      {left && right && (
         <p role="status" className="callout">
-          Choose two different, known shoes or racquets in the same category.
+          Choose two different shoes, or two different racquets.
         </p>
       )}
-      {pair && (
-        <section
-          id="comparison"
-          className="stack-lg"
-          aria-labelledby="pair-title"
-          tabIndex={-1}
-        >
-          <h2 id="pair-title">
-            {pair[0].name} vs {pair[1].name}
-          </h2>
-          {pair[0].category === "shoe" && (
-            <div className="callout">
-              <p>
-                Confirm the sizing line and outsole first. Measurements from
-                different sizes or test methods are not directly comparable. A
-                hard-court review does not establish clay performance.
-              </p>
-            </div>
-          )}
-          {pair[0].category === "racquet" && (
-            <div className="callout">
-              <p>
-                Match strings, tension and grip size for your demo. Unstrung
-                mass and a retailer's strung test mass are different
-                measurements; do not rank handling from those numbers alone.
-              </p>
-            </div>
-          )}
-          <div className={`${s.grid} ${s.pair}`}>
-            {pair.map((p) => (
-              <article className="card stack" key={p.slug}>
-                <ProductImage product={p} ratio="1 / 1">
-                  <span className="eyebrow">{evidenceLabel(p.slug)}</span>
-                  <h3>
-                    <Link href={`/gear/${p.slug}`}>{productLabel(p)}</Link>
-                  </h3>
-                </ProductImage>
-                {p.category === "racquet" ? (
-                  <dl className={s.change}>
-                    {(["head", "mass", "pattern"] as const).map((key, i) => (
-                      <div key={key}>
-                        <dt>
-                          {
-                            [
-                              "Head size",
-                              "Mass and measurement basis",
-                              "String pattern",
-                            ][i]
-                          }
-                        </dt>
-                        <dd>{frameFact(p.slug, key) ?? "Not recorded"}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : (
-                  <p>
-                    <strong>Version:</strong> {p.line ?? "Sizing not recorded"}{" "}
-                    ·{" "}
-                    {p.surface ? `${p.surface} court` : "surface not recorded"}
-                  </p>
-                )}
-                {gearBriefs[p.slug] ? (
-                  <>
-                    <p>
-                      <strong>Worth a try:</strong> {gearBriefs[p.slug].suits}
-                    </p>
-                    <p>
-                      <strong>Watch for:</strong>{" "}
-                      {gearBriefs[p.slug].cautions[0]}
-                    </p>
-                  </>
-                ) : (
-                  <p>
-                    Advice for this exact version has not been reviewed yet.
-                    Check the sourced facts before choosing.
-                  </p>
-                )}
-                <Link href={`/gear/${p.slug}`} className="btn">
-                  View product details
-                </Link>
-              </article>
-            ))}
-          </div>
-          {curated && (
-            <Link
-              href={comparisonHref(curated.slug)}
-              className="btn btn-primary"
-            >
-              Read the focused comparison guide →
-            </Link>
-          )}
-          <h2>What to test, and why</h2>
-          {pair.map((p) => (
-            <div className="stack" key={p.slug}>
-              <h3>{productLabel(p)}</h3>
-              <GearEvidence productSlug={p.slug} />
-              <SourceList sources={p.sources} />
-            </div>
+      {leftOnly && isComparable(leftOnly.category) && (
+        <MatchupLinks product={leftOnly} title={`Popular matchups for the ${leftOnly.name}`} />
+      )}
+      <details id="guides" className="card stack">
+        <summary className="tap-link">Browse {comparisons.length} in-depth comparison guides</summary>
+        <ul className="stack">
+          {comparisons.map((c) => (
+            <li key={c.slug}>
+              <Link className="tap-link" href={comparisonHref(c.slug)}>
+                {c.title}
+              </Link>
+              <p className="small muted">{c.question}</p>
+            </li>
           ))}
-        </section>
-      )}
-      {!pair && (
-        <details id="guides" className="card stack">
-          <summary className="tap-link">
-            Browse {comparisons.length} focused comparison guides
-          </summary>
-          <ul className="stack">
-            {comparisons.map((c) => (
-              <li key={c.slug}>
-                <Link className="tap-link" href={comparisonHref(c.slug)}>
-                  {c.title}
-                </Link>
-                <p className="small muted">{c.question}</p>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+        </ul>
+      </details>
     </div>
   );
 }

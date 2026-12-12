@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ShoeRatingLine } from "@/components/ShoeRatings";
 import { ProductImage } from "@/components/MediaFrame";
-import { offerHref, type EntryPoint } from "@/lib/affiliate";
+import { offerHref } from "@/lib/affiliate";
 import { datedPrice, formatDate, productLabel, retailers, type Product, type Source } from "@/lib/catalog";
 import { glanceTags } from "@/lib/buyer-guide";
 
@@ -52,7 +52,7 @@ export function GapNote({ children }: { children: React.ReactNode }) {
 }
 
 /** Retailer buttons always go through /go so clicks are counted and tagged. */
-export function OfferButtons({ product, from }: { product: Product; from: EntryPoint }) {
+export function OfferButtons({ product }: { product: Product }) {
   if (product.offers.length === 0) {
     return <GapNote>No checked retailer link for this model yet.</GapNote>;
   }
@@ -62,7 +62,7 @@ export function OfferButtons({ product, from }: { product: Product; from: EntryP
         {product.offers.map((offer) => (
           <a
             key={offer.id}
-            href={offerHref(offer.id, from)}
+            href={offerHref(offer.id)}
             className="btn btn-shop"
             target="_blank"
             rel="sponsored nofollow noopener"

@@ -99,7 +99,7 @@ function BagEntry({ item }: { item: BagItem }) {
         <p>{item.evidence}</p>
         <SourceLink source={item.source} standalone />
       </details>
-      <OfferButtons product={product} from="pro" />
+      <OfferButtons product={product} />
       {cheaper && (
         <div className={s.cheaper}>
           <p className="small">

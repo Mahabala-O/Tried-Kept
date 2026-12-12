@@ -1,13 +1,13 @@
 # Tried & Kept
 
-A focused tennis gear guide with two public sections: **Catalogue** and **Pros**. Browsing, reading evidence and comparing products do not require an account.
+A focused tennis gear guide with two public sections: **Catalogue** and **Pros**. There are no accounts: everything is open to browse, and the site stores nothing about visitors.
 
 ## Public hierarchy
 
 - **Catalogue** `/gear` → a product → its strengths, cautions, sourced facts and retailer links. Comparisons are a tool within the catalogue: `/gear/compare` and `/gear/compare/[slug]`.
 - **Pros** `/pros` → a player's equipment and wardrobe → their documented gear stories at `/pros/[slug]/stories/[story]`.
 
-The main navigation contains Catalogue and Pros; the mobile bar adds Home. There is no public login, locker, community, game, report or standalone planner promotion. Existing account data and the account/report backend remain intact for previously saved links. `/discover` and `/switch` return to a relevant pro or product. Older story and comparison URLs redirect to their new canonical locations. The sitemap lists the editorial catalogue and pro pages; account, community and game routes carry noindex metadata.
+The main navigation contains Catalogue and Pros; the mobile bar adds Home. The games under `/play` stay reachable but are not promoted and carry noindex metadata. `/discover` and `/switch` return to a relevant pro or product. Older story and comparison URLs redirect to their new canonical locations, and links to the retired account and player-report pages (`/login`, `/signup`, `/me`, `/u/…`, `/community`, `/report/…`) redirect to the home page or the catalogue. The sitemap lists the editorial catalogue and pro pages.
 
 Twenty-two models have attributed strengths, cautions and try-on or demo checks in the editorial library. Sources distinguish lab testing, retailer playtests, manufacturer statements and individual forum accounts. Preserve those boundaries when adding evidence. Shoe sizing lines, surfaces and racquet measurement bases stay separate. Missing facts remain labeled.
 
@@ -15,7 +15,7 @@ Compact product cards use `ProductImage` with adjacent content as children. Cred
 
 ## Run it
 
-Requires Node 22.13 or newer.
+Requires Node 22 or newer.
 
 ```bash
 npm install
@@ -25,7 +25,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. In development, confirmation emails appear in an on-screen test inbox. Data is stored in `data/app.db`.
+Open http://localhost:3000. The site has no database: the catalogue, pros and stories live in the code under `lib/`.
 
 ## Check it
 
@@ -48,11 +48,11 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-It starts a local production server with a throwaway database under the system temporary directory. Chromium and WebKit check six widths from 320 to 1280 pixels, full-width captions, enlarged text, navigation targets, comparison choices, category compatibility, the two-section hierarchy and legacy-link redirects. `BROWSER_BASE_URL` can target an already running deployment; these browser tests do not create accounts or submit reports.
+It starts a local production server. Chromium and WebKit check six widths from 320 to 1280 pixels, full-width captions, enlarged text, navigation targets, comparison choices, category compatibility, the two-section hierarchy and legacy-link redirects. `BROWSER_BASE_URL` can target an already running deployment.
 
 ## Add affiliate links
 
-Retailer buttons pass through `/go/[offerId]`, which counts the click and redirects. Once a program approves you, copy `.env.example` to `.env.local` and set that retailer's template. `{url}` is replaced with the encoded product page:
+Retailer buttons pass through `/go/[offerId]`, which redirects to the retailer without recording anything. Once a program approves you, copy `.env.example` to `.env.local` and set that retailer's template. `{url}` is replaced with the encoded product page:
 
 ```
 AFFILIATE_TEMPLATE_NIKE=https://your-network.example/click?id=YOUR_ID&u={url}
@@ -80,22 +80,16 @@ Product photos use measured foreground bounds from `lib/product-framing.json` so
 
 Exact-model photos with approved rights can be added to `productPhotos`. GIFs use GIPHY's embed player; paused clips show a credited player portrait or original court art. Image load failures fall back to local court art. The media tests check coverage for every catalog product and pro, including every local image and responsive rendition.
 
-## Deploy on Railway
+## Deploy on Vercel
 
-The app stores data in SQLite, so it needs a Railway volume and runs as a single replica.
+The site needs no database or volume, so it runs on Vercel as a standard Next.js app.
 
-1. In Railway, create a project from the GitHub repo `Mahabala-O/Tried-Kept`. Railpack builds it with Node 22.
-2. On the service, add a volume mounted at `/data`. The app finds it through `RAILWAY_VOLUME_MOUNT_PATH` and stores `app.db` there.
-3. In Settings, set Healthcheck Path to `/api/health`. Under Networking, click Generate Domain.
-4. In Variables, set:
-   - `APP_URL` to `https://${{RAILWAY_PUBLIC_DOMAIN}}`
-   - `MAIL_API_URL` to `https://api.resend.com/emails`
-   - `MAIL_API_KEY` to your Resend API key
-   - `MAIL_FROM` to a sender address. `onboarding@resend.dev` works for testing, but only delivers to your own Resend account email. Verify a domain in Resend before inviting anyone else.
-   - Affiliate templates, once a program approves you.
-5. Deploy, then open `/api/health` on the new domain.
+1. In Vercel, import the GitHub repo `Mahabala-O/Tried-Kept`. Vercel detects Next.js; keep the default build settings.
+2. Optional: set `APP_URL` to a custom domain once you add one. Without it, canonical links and the sitemap use the project's production domain.
+3. Add any affiliate link templates described above as environment variables.
+4. Deploy. Every push to `main` deploys to production, and pull requests get preview links.
 
-Signup is refused in production until the mail variables are set. Each deploy has a few seconds of downtime, because Railway does not let two deploys share a volume.
+Moving from Railway: once the Vercel site is live, delete the old Railway service and its volume. The volume still holds the database from the retired accounts feature (emails and password hashes), and the old service keeps serving the account pages until it is removed.
 
 ## The first useful moment
 

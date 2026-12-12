@@ -16,8 +16,6 @@ type Feedback = {
   answerIndex: number;
   explanation: string;
   source: Source | null;
-  xpAwarded: number;
-  alreadyCounted: boolean;
 };
 
 type Game = {
@@ -26,7 +24,6 @@ type Game = {
   score: number;
   streak: number;
   best: number;
-  xpEarned: number;
   /** Right or wrong for each question answered this round, for the ball rally. */
   results: boolean[];
   feedback: Feedback | null;
@@ -40,7 +37,6 @@ const FRESH: Game = {
   score: 0,
   streak: 0,
   best: 0,
-  xpEarned: 0,
   results: [],
   feedback: null,
   finished: false,
@@ -99,7 +95,7 @@ function Scoreboard({ game, total }: { game: Game; total: number }) {
   );
 }
 
-export default function SpecRally({ questions, loggedIn }: { questions: RallyQuestion[]; loggedIn: boolean }) {
+export default function SpecRally({ questions }: { questions: RallyQuestion[] }) {
   const [game, act, pending] = useActionState(async (current: Game, formData: FormData): Promise<Game> => {
     const intent = formData.get("intent");
 
@@ -134,7 +130,6 @@ export default function SpecRally({ questions, loggedIn }: { questions: RallyQue
         score: current.score + (result.correct ? 1 : 0),
         streak,
         best: Math.max(current.best, streak),
-        xpEarned: current.xpEarned + result.xpAwarded,
         results: [...current.results, result.correct],
         feedback: {
           picked,
@@ -142,8 +137,6 @@ export default function SpecRally({ questions, loggedIn }: { questions: RallyQue
           answerIndex: result.answerIndex,
           explanation: result.explanation,
           source: result.source,
-          xpAwarded: result.xpAwarded,
-          alreadyCounted: result.alreadyCounted,
         },
       };
     } catch {

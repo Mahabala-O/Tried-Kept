@@ -186,7 +186,6 @@ export default function SwitchGuide({
           )}
           {suggestions.map(({ product, reason, comparisonSlug }) => {
             const brief = gearBriefs[product.slug];
-            const trialHref = `/report/new?product=${encodeURIComponent(product.slug)}&from=${encodeURIComponent(current.slug)}`;
             return (
               <article key={product.slug} className="card">
                 <ProductImage product={product} ratio="1 / 1">
@@ -220,16 +219,13 @@ export default function SwitchGuide({
                     href={`/gear/${product.slug}?from=${current.slug}`}
                     className="btn btn-primary"
                   >
-                    Evidence &amp; save to locker
+                    See the evidence
                   </Link>
                   {comparisonSlug && (
                     <Link href={`/compare/${comparisonSlug}`} className="btn">
                       Compare with mine
                     </Link>
                   )}
-                  <Link href={trialHref} className="btn">
-                    Tried it? Log the switch
-                  </Link>
                 </div>
               </article>
             );
@@ -248,13 +244,10 @@ export default function SwitchGuide({
         <h2>Make the trial useful</h2>
         <p>
           Use the same socks or string setup, note the court and hours, and keep
-          your old gear as the baseline. Save candidates as “Want to try” in
-          your locker, then record what changed and whether you kept them.
+          your old gear as the baseline, so the new pair is the only thing that
+          changes.
         </p>
         <div className={s.tools}>
-          <Link href="/community" className="tap-link">
-            Read player reports
-          </Link>
           <Link href="/play/cost" className="tap-link">
             Compare cost per hour
           </Link>

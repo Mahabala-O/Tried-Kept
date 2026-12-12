@@ -25,96 +25,62 @@ const LockIcon = (
   </svg>
 );
 
-export default async function PrivacyPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ deleted?: string | string[] }>;
-}) {
-  const { deleted } = await searchParams;
-
+export default function PrivacyPage() {
   return (
     <div className="wrap page">
       <div className={`${styles.hero} band-ink`}>
         <span className="eyebrow">Your data</span>
         <h1>Privacy</h1>
-        <p className="lede">What we store, what other people can see, how long we keep it and how to remove it.</p>
-        {deleted === "1" && (
-          <p role="status">
-            <span className="sticker sticker-kept sticker-plain sticker-wrap tilt-none">Your account has been deleted.</span>
-          </p>
-        )}
+        <p className="lede">There are no accounts here. We don&apos;t ask who you are, and we don&apos;t keep a record of what you do.</p>
       </div>
 
-      <p className="callout">You can browse the catalogue, comparisons and pros without an account. The account and report information below applies if you have used those features.</p>
-
       <div className={styles.split}>
-        <section className={`card ${styles.who} ${styles.public}`} aria-labelledby="public">
+        <section className={`card ${styles.who} ${styles.public}`} aria-labelledby="stored">
           <div className={styles.whoHead}>
-            <span className={styles.icon}>{EyeIcon}</span>
-            <h2 id="public">What anyone can see</h2>
+            <span className={styles.icon}>{LockIcon}</span>
+            <h2 id="stored">What we store about you</h2>
           </div>
           <p>
-            Your username, display name, bio, home surface and play level. The models in your locker
-            with their status, size, width and hours. Your reports, including every detail you add to them.
+            Nothing. There is no sign-up, no login, no database of visitors and no tracking cookie. Your answers in Gear
+            Match, Spec Rally and the calculators are worked out when you ask and then forgotten.
           </p>
         </section>
 
-        <section className={`card ${styles.who} ${styles.private}`} aria-labelledby="private">
+        <section className={`card ${styles.who} ${styles.private}`} aria-labelledby="retailers">
           <div className={styles.whoHead}>
-            <span className={styles.icon}>{LockIcon}</span>
-            <h2 id="private">What only you can see</h2>
+            <span className={styles.icon}>{EyeIcon}</span>
+            <h2 id="retailers">When you leave for a retailer</h2>
           </div>
           <p>
-            Your email, weekly hours, the price you paid and your locker notes. We store a salted hash of your password,
-            never the password itself.
+            A &ldquo;Check price at&rdquo; button sends you straight to the retailer. We don&apos;t record the click. Once
+            you are on their site, the retailer&apos;s own privacy policy applies, and an affiliate link lets them tell
+            that you came from here.
           </p>
         </section>
       </div>
 
       <div className={styles.body}>
         <section className="stack" aria-labelledby="other-data">
-          <h2 id="other-data">What we record in the background</h2>
+          <h2 id="other-data">Who else sees your visit</h2>
           <p>
-            <strong>Retailer clicks.</strong> Which offer you chose, which part of the site you came from, and your
-            account if you are logged in.
+            <strong>Our host.</strong> The site runs on Vercel. Like any web host, it handles your network address and
+            browser type to deliver each page and can keep them briefly in its server logs.
           </p>
           <p>
-            <strong>Security limits.</strong> A hashed form of your network address and short-lived counters, used to slow
-            password guessing and mass signups.
-          </p>
-          <p>
-            <strong>Your browser.</strong> A login cookie. If you join from Gear Match, your answers stay in this browser
-            for up to a day so you do not have to answer again.
-          </p>
-          <p>
-            <strong>Pictures from other sites.</strong> Some photos load from Wikimedia Commons (upload.wikimedia.org), and
-            GIFs play through GIPHY&apos;s embed player (giphy.com). When they load, your browser contacts those sites,
-            which can see your network address and browser type. We ask your browser not to send them the page you are on.
+            <strong>Pictures from other sites.</strong> Some product photos load straight from the brand&apos;s own site
+            (for example Nike, ASICS, Yonex, HEAD or Babolat), and GIFs play through GIPHY&apos;s embed player
+            (giphy.com). When they load, your browser contacts those sites, which can see your network address and
+            browser type. We ask your browser not to send them the page you are on.
             GIPHY&apos;s player only loads once a clip is on screen, or when you tap Play clip if you have asked for less
             motion, and GIPHY&apos;s own privacy policy applies to it.
           </p>
         </section>
 
-        <section className="stack" aria-labelledby="retention">
-          <h2 id="retention">How long we keep it</h2>
-          <ul className={styles.list}>
-            <li>Your account, locker and reports stay until you delete them.</li>
-            <li>Login sessions end after 30 days, or sooner if you log out.</li>
-            <li>A signup nobody confirms is removed after two days.</li>
-            <li>Confirmation links last 24 hours and password reset links last one hour.</li>
-            <li>Security counters expire within one hour.</li>
-            <li>
-              Retailer click records have no fixed end date yet. Once your account is deleted they no longer connect to you.
-            </li>
-          </ul>
-        </section>
-
-        <section className="callout" aria-labelledby="removal">
-          <h2 id="removal">How to remove it</h2>
+        <section className="callout" aria-labelledby="questions">
+          <h2 id="questions">Earlier accounts</h2>
           <p className="small">
-            You can delete a single report or locker item at any time. To remove everything, go to{" "}
-            <Link href="/me#account">your locker</Link>, open the account section and choose to delete your account. This
-            removes your profile, email, locker, reports, votes and XP straight away.
+            Earlier versions of the site had accounts, lockers and player reports. Those features have been retired, and
+            the site no longer collects any of that information. See <Link href="/disclosure">how we choose and label gear</Link> for how the site works now.
           </p>
         </section>
       </div>

@@ -75,7 +75,7 @@ export default async function PickComparison({
 
         <ChooseIf models={pair} />
 
-        <SideBySide models={pair} from="compare" />
+        <SideBySide models={pair} />
 
         <div className="callout">
           <p className="small">

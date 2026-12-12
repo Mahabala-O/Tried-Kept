@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ENTRY_POINTS, buildOutboundUrl, offerHref, parseEntryPoint } from "@/lib/affiliate";
+import { buildOutboundUrl } from "@/lib/affiliate";
 import { getOffer } from "@/lib/catalog";
 
 const nike = getOffer("nike-vapor-12-nike")!.offer;
@@ -37,25 +37,5 @@ describe("buildOutboundUrl", () => {
     ["is only the placeholder", "{url}"],
   ])("falls back to the retailer URL when the template %s", (_label, template) => {
     expect(buildOutboundUrl(nike, { AFFILIATE_TEMPLATE_NIKE: template })).toBe(nike.url);
-  });
-});
-
-describe("parseEntryPoint", () => {
-  it.each(ENTRY_POINTS)("accepts %s", (entry) => {
-    expect(parseEntryPoint(entry)).toBe(entry);
-  });
-
-  it.each([null, "", "PRO", "homepage", "pro "])("treats %j as direct", (value) => {
-    expect(parseEntryPoint(value)).toBe("direct");
-  });
-});
-
-describe("offerHref", () => {
-  it("routes through /go with the entry point", () => {
-    expect(offerHref("nike-vapor-12-nike", "pro")).toBe("/go/nike-vapor-12-nike?from=pro");
-  });
-
-  it("encodes the offer id", () => {
-    expect(offerHref("a/b?c", "direct")).toBe("/go/a%2Fb%3Fc?from=direct");
   });
 });

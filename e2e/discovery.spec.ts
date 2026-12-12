@@ -38,6 +38,11 @@ test("the public app has two sections and a compact mobile menu", async ({
   await expect(page.locator("h1")).toHaveText("Catalogue");
 });
 
+/** One "Choose the … if you want" card per model in a side-by-side comparison. */
+function choiceCards(page: Page) {
+  return page.locator('section[aria-labelledby="choose-if"] article');
+}
+
 test("catalogue search leads straight to useful product advice", async ({
   page,
 }) => {
@@ -73,7 +78,7 @@ test("catalogue search leads straight to useful product advice", async ({
   await expect(retailer).toHaveAttribute("rel", /sponsored nofollow/);
   await expectFocusedNavigation(page);
   await expect(
-    page.getByRole("link", { name: "Compare this model", exact: true }),
+    page.getByRole("link", { name: "Compare with another model", exact: true }),
   ).toBeVisible();
 });
 
@@ -84,7 +89,10 @@ test("a product opens a comparison with the starting model retained", async ({
     waitUntil: "domcontentloaded",
   });
   await page
-    .getByRole("link", { name: "Compare this model", exact: true })
+    .getByRole("link", { name: "Compare with another model", exact: true })
+    .tap();
+  await page
+    .getByRole("link", { name: "Pick any other racquet to compare", exact: true })
     .tap();
   await expect(page.getByLabel("First model", { exact: true })).toHaveValue(
     "babolat-pure-aero-98-gen9",
@@ -98,10 +106,9 @@ test("a product opens a comparison with the starting model retained", async ({
     .getByLabel("Second model", { exact: true })
     .selectOption("yonex-vcore-98-2026");
   await page.getByRole("button", { name: "Compare models", exact: true }).tap();
-  await expect(page.locator("#comparison article")).toHaveCount(2);
-  await expect(page.locator("#comparison")).toContainText(
-    "Mass and measurement basis",
-  );
+  await expect(choiceCards(page)).toHaveCount(2);
+  // A strung and an unstrung weight are never compared as if they matched.
+  await expect(page.locator("main")).toContainText("Measured differently");
   await expectFocusedNavigation(page);
   await expect(page.locator('.bottom-nav a[aria-current="page"]')).toHaveText(
     "Catalogue",
@@ -146,7 +153,7 @@ test("old links resolve into the new hierarchy", async ({ page }) => {
   await expect(page).toHaveURL(
     /\/gear\/compare\?left=nike-vapor-12&right=nike-vapor-pro-3$/,
   );
-  await expect(page.locator("#comparison article")).toHaveCount(2);
+  await expect(choiceCards(page)).toHaveCount(2);
   await page.goto("/compare/vapor-12-vs-vapor-pro-3", {
     waitUntil: "domcontentloaded",
   });
@@ -169,6 +176,8 @@ test("changing comparison category clears incompatible choices", async ({
   await page.goto("/gear/compare?left=nike-vapor-12&right=nike-vapor-pro-3", {
     waitUntil: "domcontentloaded",
   });
+  // On a comparison page the picker sits behind "Change models".
+  await page.getByText("Change models", { exact: true }).tap();
   await page
     .getByLabel("First model", { exact: true })
     .selectOption("tecnifibre-tfight-305s");
@@ -184,14 +193,16 @@ test("changing comparison category clears incompatible choices", async ({
     .getByLabel("Second model", { exact: true })
     .selectOption("wilson-blade-98-16x19-v10");
   await page.getByRole("button", { name: "Compare models", exact: true }).tap();
-  await expect(page.locator("#comparison article")).toHaveCount(2);
-  await expect(page.locator("#comparison")).toContainText(
-    "strung (retailer test)",
+  await expect(choiceCards(page)).toHaveCount(2);
+  await expect(page.locator("main")).toContainText(
+    "Weighed strung, in a retailer's test",
   );
   await page.goto("/gear/compare?left=nike-vapor-12&right=yonex-percept-97", {
     waitUntil: "domcontentloaded",
   });
-  await expect(page.getByRole("status")).toContainText("same category");
+  await expect(page.getByRole("status")).toContainText(
+    "Choose two different shoes, or two different racquets.",
+  );
   await expect(page.locator("#comparison")).toHaveCount(0);
 });
 
@@ -217,12 +228,17 @@ test("search discovery includes the editorial library and keeps legacy areas uni
       ),
     ),
   ).toEqual([]);
-  for (const route of ["/community", "/signup"]) {
-    const response = await request.get(route);
-    expect(response.status()).toBe(200);
-    expect(await response.text()).toMatch(
-      /<meta[^>]+name="robots"[^>]+content="[^"]*noindex/,
-    );
+  // Accounts and player reports were retired; their old links redirect.
+  for (const [route, target] of [
+    ["/community", "/gear"],
+    ["/signup", "/"],
+    ["/me", "/"],
+    ["/u/someone", "/"],
+    ["/report/new?product=nike-vapor-12", "/gear"],
+  ]) {
+    const response = await request.get(route, { maxRedirects: 0 });
+    expect(response.status()).toBe(308);
+    expect(new URL(response.headers().location, "http://x").pathname).toBe(target);
   }
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).toContain("/sitemap.xml");

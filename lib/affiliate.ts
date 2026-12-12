@@ -1,12 +1,5 @@
 import { retailers, type Offer } from "./catalog";
 
-export const ENTRY_POINTS = ["pro", "product", "own-gear", "compare", "finder", "direct"] as const;
-export type EntryPoint = (typeof ENTRY_POINTS)[number];
-
-export function parseEntryPoint(value: string | null): EntryPoint {
-  return (ENTRY_POINTS as readonly string[]).includes(value ?? "") ? (value as EntryPoint) : "direct";
-}
-
 /**
  * Wraps a retailer URL in the approved affiliate template, when one is set.
  * Example: AFFILIATE_TEMPLATE_NIKE="https://network.example/click?id=123&u={url}"
@@ -23,6 +16,7 @@ export function buildOutboundUrl(offer: Offer, env: Record<string, string | unde
   }
 }
 
-export function offerHref(offerId: string, from: EntryPoint): string {
-  return `/go/${encodeURIComponent(offerId)}?from=${from}`;
+/** The site link for a retailer offer. /go redirects to the retailer without recording anything. */
+export function offerHref(offerId: string): string {
+  return `/go/${encodeURIComponent(offerId)}`;
 }

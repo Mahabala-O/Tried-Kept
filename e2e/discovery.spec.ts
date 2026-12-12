@@ -217,12 +217,17 @@ test("search discovery includes the editorial library and keeps legacy areas uni
       ),
     ),
   ).toEqual([]);
-  for (const route of ["/community", "/signup"]) {
-    const response = await request.get(route);
-    expect(response.status()).toBe(200);
-    expect(await response.text()).toMatch(
-      /<meta[^>]+name="robots"[^>]+content="[^"]*noindex/,
-    );
+  // Accounts and player reports were retired; their old links redirect.
+  for (const [route, target] of [
+    ["/community", "/gear"],
+    ["/signup", "/"],
+    ["/me", "/"],
+    ["/u/someone", "/"],
+    ["/report/new?product=nike-vapor-12", "/gear"],
+  ]) {
+    const response = await request.get(route, { maxRedirects: 0 });
+    expect(response.status()).toBe(308);
+    expect(new URL(response.headers().location, "http://x").pathname).toBe(target);
   }
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).toContain("/sitemap.xml");

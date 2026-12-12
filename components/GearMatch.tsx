@@ -87,42 +87,10 @@ const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const NEXT_STEP = {
   pro: { href: "/pros", label: "See dated pro gear" },
   product: { href: "/compare", label: "Compare products side by side" },
-  "own-gear": { href: "/report/new", label: "Report on gear you own" },
+  "own-gear": { href: "/gear/compare", label: "Compare your gear with another model" },
 } as const;
 
 const IDLE: GearMatchState = { status: "idle" };
-
-const SAVED_ANSWERS_KEY = "tk_gear_match_answers";
-const SAVED_ANSWERS_MS = 86_400_000;
-const RESUME_PATH = encodeURIComponent("/play/finder?resume=1");
-
-/** Keeps a logged-out player's answers through signup, which can happen in a new tab. */
-function saveAnswers(answers: Record<string, string>) {
-  try {
-    localStorage.setItem(SAVED_ANSWERS_KEY, JSON.stringify({ answers, savedAt: Date.now() }));
-  } catch {
-    // Storage can be blocked. The player can still answer the questions again.
-  }
-}
-
-function takeSavedAnswers(): Record<string, string> | null {
-  try {
-    const raw = localStorage.getItem(SAVED_ANSWERS_KEY);
-    localStorage.removeItem(SAVED_ANSWERS_KEY);
-    if (!raw) return null;
-    const saved = JSON.parse(raw) as { answers?: Record<string, unknown>; savedAt?: number };
-    if (typeof saved.savedAt !== "number" || Date.now() - saved.savedAt > SAVED_ANSWERS_MS) return null;
-    const answers: Record<string, string> = {};
-    for (const { id } of STEPS) {
-      const value = saved.answers?.[id];
-      if (typeof value !== "string") return null;
-      answers[id] = value;
-    }
-    return answers;
-  } catch {
-    return null;
-  }
-}
 
 function CheckIcon() {
   return (
@@ -144,12 +112,12 @@ function showView(heading: HTMLElement | null) {
   heading.focus({ preventScroll: true });
 }
 
-export default function GearMatch({ resume = false }: { resume?: boolean }) {
+export default function GearMatch() {
   const [run, setRun] = useState(0);
-  return <Round key={run} resume={resume && run === 0} onRestart={() => setRun((r) => r + 1)} />;
+  return <Round key={run} onRestart={() => setRun((r) => r + 1)} />;
 }
 
-function Round({ resume, onRestart }: { resume: boolean; onRestart: () => void }) {
+function Round({ onRestart }: { onRestart: () => void }) {
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<"none" | "next" | "back">("none");
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -161,19 +129,6 @@ function Round({ resume, onRestart }: { resume: boolean; onRestart: () => void }
       return { status: "error", error: "We could not get your matches. Check your connection and try again." } as GearMatchState;
     }
   }, IDLE);
-
-  // Coming back from signup or login: score the saved answers, and pay the XP this time.
-  const resumed = useRef(false);
-  useEffect(() => {
-    if (!resume || resumed.current) return;
-    resumed.current = true;
-    const saved = takeSavedAnswers();
-    if (!saved) return;
-    setAnswers(saved);
-    const formData = new FormData();
-    for (const { id } of STEPS) formData.set(id, saved[id]);
-    startTransition(() => action(formData));
-  }, [resume, action]);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const viewKey = state.status === "done" ? "done" : `step-${step}`;
@@ -336,10 +291,6 @@ function Results({
     .map((step) => answerLabel(step.id, answers[step.id]))
     .filter((label): label is string => label !== null);
 
-  useEffect(() => {
-    if (!state.loggedIn) saveAnswers(answers);
-  }, [state.loggedIn, answers]);
-
   return (
     <section className={`stack-lg ${s.game}`}>
       <div className={`${s.resultsHead} ${s.rise}`}>
@@ -375,10 +326,9 @@ function Results({
               Source: <SourceLink source={state.gap.source} />
             </p>
           )}
-          <p className="small muted">Played in shoes that fit this? Your report could fill the gap for the next player.</p>
           <div className="cta-row">
-            <Link href="/community" className="btn btn-primary">
-              Go to the community
+            <Link href="/gear?category=shoe" className="btn btn-primary">
+              Browse every shoe
             </Link>
           </div>
         </div>
@@ -392,21 +342,6 @@ function Results({
             </li>
           ))}
         </ol>
-      )}
-
-      {!state.loggedIn && (
-        <div className="callout">
-          <p>Join or log in to save your gear and record what you try.</p>
-          <span className="small">We keep these answers on this device for a day, so you will not have to redo them.</span>
-          <div className="cta-row">
-            <Link href={`/signup?next=${RESUME_PATH}`} className="btn btn-primary">
-              Join
-            </Link>
-            <Link href={`/login?next=${RESUME_PATH}`} className="btn">
-              Log in
-            </Link>
-          </div>
-        </div>
       )}
 
       <div className="cta-row">

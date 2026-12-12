@@ -79,9 +79,8 @@ export default function DisclosurePage() {
               no cost to you.
             </p>
             <p>
-              Retailer buttons say &ldquo;Check price at&rdquo; and the retailer&apos;s name. When you use one, we record which
-              offer you chose, which part of the site you came from, and your account if you are logged in. Then we send you to
-              the retailer.
+              Retailer buttons say &ldquo;Check price at&rdquo; and the retailer&apos;s name. When you use one, we send you
+              straight to the retailer. We don&apos;t record the click.
             </p>
             <p>Affiliate commissions do not determine our product advice or comparisons.</p>
           </Section>
@@ -97,8 +96,8 @@ export default function DisclosurePage() {
               model from the retail version, and may have changed gear since that date.
             </p>
             <p>
-              Forum replies are short accounts from individual players. Player reports on this site are written by members, and
-              we do not verify their purchases. Treat both as one person&apos;s experience.
+              Forum replies are short accounts from individual players, and we do not verify their purchases. Treat each one as
+              one person&apos;s experience.
             </p>
           </Section>
 
@@ -118,8 +117,8 @@ export default function DisclosurePage() {
 
           <Section index={4}>
             <p>
-              <Link href="/privacy">Our privacy page</Link> covers what we store, how long we keep it and how to delete your
-              account.
+              <Link href="/privacy">Our privacy page</Link> explains why there is nothing about you to store: the site has no
+              accounts and does not record your visits.
             </p>
             <p>
               <Link href="/credits">Photo and GIF credits</Link> lists who made each picture and under which license.

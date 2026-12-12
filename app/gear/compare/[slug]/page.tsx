@@ -162,7 +162,7 @@ export default async function ComparisonPage({ params }: Props) {
 
       <ChooseIf models={models} />
 
-      <SideBySide models={models} from="compare" />
+      <SideBySide models={models} />
 
       <GuideDetails comparison={comparison} models={models} />
 

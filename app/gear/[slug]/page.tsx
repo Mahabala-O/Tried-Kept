@@ -274,7 +274,7 @@ export default async function ProductPage({ params }: Props) {
           <>
             <div className={s.shop} id="where-to-check">
               <h2 className={s.shopTitle}>Where to check</h2>
-              <OfferButtons product={product} from="product" />
+              <OfferButtons product={product} />
             </div>
           </>
         )}

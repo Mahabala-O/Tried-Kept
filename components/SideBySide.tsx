@@ -7,7 +7,6 @@ import { chooseIf, columnName, compareFeatures, type CompareRow } from "@/lib/bu
 import { productLabel, type Product } from "@/lib/catalog";
 import { gearBriefs } from "@/lib/editorial";
 import { evidenceLabel } from "@/lib/discovery";
-import type { EntryPoint } from "@/lib/affiliate";
 import s from "./buyer.module.css";
 
 const KIND_LABEL: Record<CompareRow["kind"], string> = {
@@ -182,11 +181,9 @@ export function ChooseIf({ models }: { models: Product[] }) {
  */
 export function SideBySide({
   models,
-  from,
   title = "Side by side",
 }: {
   models: Product[];
-  from: EntryPoint;
   title?: string;
 }) {
   const all = compareFeatures(models);
@@ -260,7 +257,7 @@ export function SideBySide({
             <div key={product.slug} className={`${s.cell} ${s.cellText}`}>
               <span className="sr-only">{productLabel(product)}: </span>
               {product.offers.length > 0 ? (
-                <OfferButtons product={product} from={from} />
+                <OfferButtons product={product} />
               ) : (
                 <span className={s.cellMissing}>No checked retailer link yet</span>
               )}

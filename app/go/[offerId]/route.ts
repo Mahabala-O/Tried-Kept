@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { buildOutboundUrl, parseEntryPoint } from "@/lib/affiliate";
-import { currentUser } from "@/lib/auth";
+import { buildOutboundUrl } from "@/lib/affiliate";
 import { getOffer, type Offer } from "@/lib/catalog";
-import { getDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -22,26 +20,11 @@ function redirectTo(offer: Offer) {
   });
 }
 
-export async function GET(request: NextRequest, { params }: Context) {
-  const { offerId } = await params;
-  const found = getOffer(offerId);
-  if (!found) return notFound();
-
-  try {
-    const user = await currentUser();
-    getDb()
-      .prepare("INSERT INTO affiliate_clicks (offer_id, user_id, entry_point) VALUES (?, ?, ?)")
-      .run(found.offer.id, user?.id ?? null, parseEntryPoint(request.nextUrl.searchParams.get("from")));
-  } catch (error) {
-    console.error("Could not record affiliate click", error);
-  }
-
-  return redirectTo(found.offer);
-}
-
-/** Link checkers send HEAD requests. Answer them without counting a click. */
-export async function HEAD(_request: NextRequest, { params }: Context) {
+/** Sends the visitor on to the retailer. Nothing about the click is recorded. */
+async function handle(_request: NextRequest, { params }: Context) {
   const { offerId } = await params;
   const found = getOffer(offerId);
   return found ? redirectTo(found.offer) : notFound();
 }
+
+export { handle as GET, handle as HEAD };

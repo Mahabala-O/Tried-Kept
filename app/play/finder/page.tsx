@@ -9,13 +9,7 @@ export const metadata: Metadata = {
   description: "Answer six questions and see which tennis shoes fit, why, and what is still unknown.",
 };
 
-export default async function GearMatchPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ resume?: string | string[] }>;
-}) {
-  const { resume } = await searchParams;
-
+export default function GearMatchPage() {
   return (
     <>
       <GameHeader
@@ -34,7 +28,7 @@ export default async function GearMatchPage({
         }
       />
       <div className="wrap page">
-        <GearMatch resume={resume === "1"} />
+        <GearMatch />
       </div>
     </>
   );

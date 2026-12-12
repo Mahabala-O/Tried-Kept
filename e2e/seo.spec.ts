@@ -71,7 +71,7 @@ test("pagination remains discoverable while search and manual combinations stay 
     "/gear?q=Vapor",
     "/pros?q=Novak",
     "/gear/compare?left=nike-vapor-12&right=nike-vapor-pro-3",
-    "/login",
+    "/play",
   ]) {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(

@@ -2,13 +2,9 @@
 
 import { gearBriefs } from "@/lib/editorial";
 
-import { revalidatePath } from "next/cache";
-import { currentUser, requireUser } from "@/lib/auth";
-import { comparisonsFor, datedPrice, getComparison, products, retailers, sources, type Source } from "@/lib/catalog";
+import { comparisonsFor, datedPrice, products, retailers, sources, type Source } from "@/lib/catalog";
 import { offerHref } from "@/lib/affiliate";
-import { getDb } from "@/lib/db";
 import { rankShoes, type FinderAnswers, type FinderMatch } from "@/lib/finder";
-import { awardXp, XP } from "@/lib/gamification";
 import { quizQuestions } from "@/lib/quiz";
 
 /* Gear Match ------------------------------------------------------------ */
@@ -40,9 +36,6 @@ export type GearMatchState =
       matches: GearMatchItem[];
       gap: GearMatchGap | null;
       notes: string[];
-      loggedIn: boolean;
-      xpAwarded: number;
-      xpAvailable: number;
     };
 
 const STARTS = ["pro", "product", "own-gear"] as const;
@@ -89,7 +82,7 @@ function toItem(match: FinderMatch, answers: FinderAnswers): GearMatchItem {
     unknowns: match.unknowns,
     offers: product.offers.map((offer) => ({
       id: offer.id,
-      href: offerHref(offer.id, "finder"),
+      href: offerHref(offer.id),
       retailer: retailers[offer.retailerId].name,
       checkedOn: offer.checkedOn,
     })),
@@ -166,19 +159,12 @@ export async function runGearMatch(_prev: GearMatchState, formData: FormData): P
       ? ["No shoe here is confirmed as a clay version. Check the listing before you buy."]
       : [];
 
-  const user = await currentUser();
-  const awarded = user ? awardXp(getDb(), user.id, "finder:complete", XP.finderComplete) : false;
-  if (awarded) revalidatePath("/", "layout");
-
   return {
     status: "done",
     start,
     matches,
     gap: matches.length === 0 ? gapFor(answers) : null,
     notes,
-    loggedIn: user !== null,
-    xpAwarded: awarded ? XP.finderComplete : 0,
-    xpAvailable: XP.finderComplete,
   };
 }
 
@@ -191,8 +177,6 @@ export type RallyCheck =
       answerIndex: number;
       explanation: string;
       source: Source | null;
-      xpAwarded: number;
-      alreadyCounted: boolean;
     }
   | { ok: false; error: string };
 
@@ -210,31 +194,11 @@ export async function checkRallyAnswer(questionId: unknown, optionIndex: unknown
   }
 
   const correct = optionIndex === question.answerIndex;
-  const user = correct ? await currentUser() : null;
-  const awarded = user ? awardXp(getDb(), user.id, `quiz:${question.id}`, XP.quizCorrect) : false;
-  if (awarded) revalidatePath("/", "layout");
-
   return {
     ok: true,
     correct,
     answerIndex: question.answerIndex,
     explanation: question.explanation,
     source: question.source ? { label: question.source.label, url: question.source.url } : null,
-    xpAwarded: awarded ? XP.quizCorrect : 0,
-    alreadyCounted: user !== null && !awarded,
   };
-}
-
-/* Comparison scouting --------------------------------------------------- */
-
-export async function scoutComparison(formData: FormData): Promise<void> {
-  const user = await requireUser();
-  const slug = formData.get("slug");
-  if (typeof slug !== "string" || slug.length > 100) return;
-
-  const comparison = getComparison(slug);
-  if (!comparison) return;
-
-  awardXp(getDb(), user.id, `compare:${comparison.slug}`, XP.comparisonScouted);
-  revalidatePath("/", "layout");
 }

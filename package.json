@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "NEXT_MANUAL_SIG_HANDLE=true exec next start -p ${PORT:-3000}",
+    "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test"

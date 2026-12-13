@@ -76,7 +76,8 @@ describe("complete visual coverage", () => {
       expect(photo.checkedOn, slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(photo.src).not.toContain("/media/products/");
     }
-    expect(productPhotos["nike-vapor-12"].caption).toContain("FV5552-003");
+    expect(productPhotos["nike-vapor-12"].picturedVariant).toContain("FV5552-001");
+    expect(productPhotos["nike-vapor-12"].caption).toBeUndefined();
     expect(productPhotos["head-boom-2026"].caption).toContain("Boom MP 2026");
     expect(productPhotos["wilson-blade-v10"].caption).toContain("Blade 98 16x19");
   });

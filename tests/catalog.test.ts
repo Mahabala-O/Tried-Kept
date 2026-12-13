@@ -181,11 +181,12 @@ describe("facts from the research", () => {
   it("matches the Vapor 12", () => {
     expect(getProduct("nike-vapor-12")).toMatchObject({
       priceUsd: 180,
-      sku: "FV5552-003",
+      sku: "FV5552-001",
       weightG: 390,
       forefootWidthMm: 89.9,
       cushioning: "heel",
     });
+    expect(getProduct("nike-vapor-12")!.offers[0].url).toMatch(/\/FV5552-001$/);
   });
 
   it("matches the Vapor Pro 3", () => {

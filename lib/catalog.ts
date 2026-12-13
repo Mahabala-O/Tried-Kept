@@ -66,7 +66,7 @@ export const retailers: Record<RetailerId, Retailer> = {
 };
 
 const S = {
-  nikeV12: { label: "Nike Vapor 12", url: "https://www.nike.com/t/vapor-12-mens-hard-court-tennis-shoes-45fp1Une/FV5552-003" },
+  nikeV12: { label: "Nike Vapor 12", url: "https://www.nike.com/t/vapor-12-mens-hard-court-tennis-shoes-45fp1Une/FV5552-001" },
   nikePro3: { label: "Nike Vapor Pro 3", url: "https://www.nike.com/t/vapor-pro-3-mens-hard-court-tennis-shoes-SpZRz675/FZ2161-101" },
   rrV12: { label: "RunRepeat Vapor 12 lab test", url: "https://runrepeat.com/nike-vapor-12" },
   rrPro3: { label: "RunRepeat Vapor Pro 3 lab test", url: "https://runrepeat.com/nike-vapor-pro-3" },
@@ -131,7 +131,7 @@ export const products: Product[] = [
     surface: "hard",
     priceUsd: 180,
     priceCheckedOn: CHECKED,
-    sku: "FV5552-003",
+    sku: "FV5552-001",
     forefootWidthMm: 89.9,
     weightG: 390,
     cushioning: "heel",
@@ -723,7 +723,7 @@ export const comparisons: Comparison[] = [
     takeaway:
       "For a $150 budget and more room at the ball of the foot, try the Pro 3 first. If you prefer a snugger fit and heel cushioning, include the 12 in your try-on.",
     rows: [
-      { label: "U.S. price (Nike, Nov 18, 2026)", values: ["$180 · FV5552-003", "$135 · FZ2161-101"] },
+      { label: "U.S. price (Nike, Nov 18, 2026)", values: ["$180 · FV5552-001", "$135 · FZ2161-101"] },
       { label: "Air Zoom location, per Nike", values: ["Heel", "Forefoot"] },
       { label: "Weight in RunRepeat's lab", values: ["390 g", "383 g"], valueSources: [S.rrV12, S.rrPro3], source: S.rrMethods },
       { label: "Interior width at ball of foot, test shoe", values: ["89.9 mm", "93.2 mm"], valueSources: [S.rrV12, S.rrPro3], source: S.rrMethods },

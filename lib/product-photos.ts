@@ -24,8 +24,7 @@ export const productPhotos: Record<string, ProductPhoto> = {
           "license": "Copyright retained by manufacturer",
           "licenseUrl": "https://www.nike.com/t/vapor-12-mens-hard-court-tennis-shoes-45fp1Une/FV5552-001",
           "sourceUrl": "https://www.nike.com/t/vapor-12-mens-hard-court-tennis-shoes-45fp1Une/FV5552-001"
-      },
-      "caption": "Pictured: FV5552-001. The recorded specifications and price refer to FV5552-003."
+      }
   },
   "nike-vapor-pro-3": {
       "src": "https://static.nike.com/a/images/t_default/c30cc9fd-e597-4b85-82f9-4f69bd396aeb/M+ZOOM+VAPOR+PRO+3+HC.png",
